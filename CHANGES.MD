@@ -1,5 +1,11 @@
 # CHANGES
 
+## 1.10.0 (2026-12-02)
+
+### Added
+- **`return_signals`** support for the Events API: `EventRequest.ReturnSignals` (list of signal aliases)
+- `Signals` and `SignalErrors` (`Dictionary<string, string>`) on `ScoreResponse`; a `null` signal value is preserved
+
 ## 1.9.0 (2026-12-01)
 
 ### Added

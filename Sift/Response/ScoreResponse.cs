@@ -26,6 +26,20 @@ namespace Sift
         [JsonProperty("workflow_statuses")]
         public List<WorkflowStatusResponse> WorkflowStatuses { get; set; }
 
+        /// <summary>
+        /// Alias to value, present when return_signals was used. Every value is a string
+        /// (even numeric features) and may be null. Keys are alias names, not property names.
+        /// </summary>
+        [JsonProperty("signals")]
+        public Dictionary<string, string> Signals { get; set; }
+
+        /// <summary>
+        /// Alias to error string for failed aliases (e.g. INVALID_SIGNAL, NOT_SUPPORTED_FOR_PRODUCT).
+        /// Kept as strings so unknown values from the server do not break parsing.
+        /// </summary>
+        [JsonProperty("signal_errors")]
+        public Dictionary<string, string> SignalErrors { get; set; }
+
         public class ScoreJson
         {
             [JsonProperty("score")]
