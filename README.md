@@ -1080,7 +1080,7 @@ the `GLOBAL_PROFILE_API` permission. This is a server-side API: never use the ke
     // Email is required (trimmed, at most 320 characters). Phone is optional and must be E.164:
     // a leading "+", then country code and number, 8 to 15 digits in total, e.g. +14806918794 or
     // +442071838750. Spaces, hyphens, dots and parentheses are stripped before sending; national formats
-    // such as "(480) 691-8794" or "001 480 691 8794" are rejected with a MissingFieldException.
+    // such as "(480) 691-8794" or "001 480 691 8794" are rejected with an InvalidFieldException.
     // A lookup with only a phone is invalid. GlobalOnly is optional.
     try
     {
