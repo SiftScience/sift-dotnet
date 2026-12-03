@@ -16,8 +16,7 @@ namespace Sift
 
         /// <summary>
         /// Aliases of signals to return in the response (<c>return_signals</c>). Null, blank and
-        /// duplicate entries are dropped; entries are trimmed. The server accepts at most 15 aliases
-        /// and rejects the whole request otherwise (not enforced client-side).
+        /// duplicate entries are dropped; entries are trimmed.
         /// Only takes effect with a synchronous option: <see cref="ReturnScore"/> or
         /// <see cref="ReturnWorkflowStatus"/>; otherwise it is silently ignored. It does NOT enable one for you.
         /// </summary>
