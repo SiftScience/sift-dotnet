@@ -104,7 +104,7 @@ namespace Sift
 
                 if (email.Length > MaxEmailLength)
                 {
-                    throw new MissingFieldException("Email must be at most 320 characters.");
+                    throw new InvalidFieldException("Email must be at most 320 characters.");
                 }
 
                 string phone = null;
@@ -113,7 +113,7 @@ namespace Sift
                     phone = PhoneSeparators.Replace(Phone, "");
                     if (!E164Pattern.IsMatch(phone))
                     {
-                        throw new MissingFieldException("Phone must be in E.164 format, e.g. +14806918794.");
+                        throw new InvalidFieldException("Phone must be in E.164 format, e.g. +14806918794.");
                     }
                 }
 

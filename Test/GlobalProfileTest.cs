@@ -225,7 +225,7 @@ namespace Test
         public async Task LookupRejectsEmailOver320Chars()
         {
             var h = new StubHandler(FullResponse);
-            await Assert.ThrowsAsync<Sift.MissingFieldException>(
+            await Assert.ThrowsAsync<InvalidFieldException>(
                 () => NewClient(h).SendAsync(new GlobalProfileLookupRequest { AccountId = "a", Email = new string('a', 321) }));
             Assert.Equal(0, h.Calls);
         }
@@ -256,7 +256,7 @@ namespace Test
         public async Task LookupRejectsInvalidPhoneWithoutNetworkCall(string phone)
         {
             var h = new StubHandler(FullResponse);
-            var ex = await Assert.ThrowsAsync<Sift.MissingFieldException>(
+            var ex = await Assert.ThrowsAsync<InvalidFieldException>(
                 () => NewClient(h).SendAsync(new GlobalProfileLookupRequest { AccountId = "a", Email = "a@b.com", Phone = phone }));
             Assert.Contains("Phone", ex.Message);
             Assert.Contains("+14806918794", ex.Message);
