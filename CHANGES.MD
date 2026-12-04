@@ -1,5 +1,14 @@
 # CHANGES
 
+## 1.9.0 (2026-12-01)
+
+### Added
+- **Global Profile API** support: `GlobalProfileRequest` for
+  `GET /v3/accounts/{accountId}/global_profile/users/{userId}` and `GlobalProfileLookupRequest` for
+  `POST /v3/accounts/{accountId}/global_profile/lookup`, both returning `GlobalProfileResponse`
+- `GlobalOnly` option on both requests, `IncludeOwnData` on the user request
+- Lookup requires `Email`; `Phone` is optional and validated as E.164 client-side
+
 ## 1.8.0 (2026-08-25)
 
 ### Added

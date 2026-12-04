@@ -4,7 +4,7 @@
 
 The official Sift .NET client, supporting .NET Standard 2.0+
 
-## Latest Release (v1.8.0)
+## Latest Release (v1.9.0)
 
 See [CHANGES.MD](CHANGES.MD) for full release history.
 
@@ -1051,6 +1051,69 @@ var booking = new Booking
     {
         // Handle InnerException
     }
+
+### Global Profile
+
+The Global Profile API returns an aggregated cross-customer profile for a user. Requires an API key with
+the `GLOBAL_PROFILE_API` permission. This is a server-side API: never use the key in client-side or mobile code.
+
+    // Get Global Profile by user id.
+    // UserId is required (a blank value throws MissingFieldException before any request is made).
+    // GlobalOnly (default false on the server) and IncludeOwnData (default true) are optional and
+    // only sent when set.
+    try
+    {
+        GlobalProfileResponse response = sift.SendAsync(new GlobalProfileRequest
+        {
+            AccountId = "ACCOUNT_ID",
+            UserId = "gary",
+            GlobalOnly = false,
+            IncludeOwnData = true
+        }).Result;
+    }
+    catch (AggregateException ae)
+    {
+        // Handle InnerException
+    }
+
+    // Look up a Global Profile by attributes.
+    // Email is required (trimmed, at most 320 characters). Phone is optional and must be E.164:
+    // a leading "+", then country code and number, 8 to 15 digits in total, e.g. +14806918794 or
+    // +442071838750. Spaces, hyphens, dots and parentheses are stripped before sending; national formats
+    // such as "(480) 691-8794" or "001 480 691 8794" are rejected with an InvalidFieldException.
+    // A lookup with only a phone is invalid. GlobalOnly is optional.
+    try
+    {
+        GlobalProfileResponse response = sift.SendAsync(new GlobalProfileLookupRequest
+        {
+            AccountId = "ACCOUNT_ID",
+            Email = "gary@example.com",
+            Phone = "+14806918794",
+            GlobalOnly = false
+        }).Result;
+    }
+    catch (AggregateException ae)
+    {
+        // Handle InnerException
+    }
+
+When `response.ProfileSummary.IdentityFound` is `false`, the metric objects (`IdentityAge`,
+`UserDecisions`, `Chargebacks`, `Orders`, `Transactions`, `Locations`) are `null`.
+
+**Note:** A lookup records the supplied email (and phone) in your Sift account as a synthetic user.
+Do not call it for data you do not want recorded.
+
+Errors are thrown as the exceptions below (the client maps the API `status` as it does for all APIs):
+
+| status | error_code | Meaning | Exception thrown |
+|---|---|---|---|
+| 0 | - | success | - |
+| 51 | INVALID_API_KEY | key malformed or missing | `InvalidApiKeyException` |
+| 52 | UNAUTHORIZED | key does not belong to `accountId` | `InvalidFieldException` |
+| 53 | PERMISSION_DENIED / ENTITLEMENT_REQUIRED | key lacks GLOBAL_PROFILE_API, or tenant not entitled | `InvalidFieldException` |
+| 55 | INVALID_PARAMETER | bad parameter (blank user id, missing email, etc.) | `MissingFieldException` |
+| -4 | RATE_LIMIT_EXCEEDED | per-account limit; retry with backoff | `ServerException` |
+| -1 | SERVER_ERROR | unexpected error | `ServerException` |
 
 ### Workflows
 
