@@ -915,6 +915,30 @@ var booking = new Booking
         ReturnScore = true
       };
 
+### Return signals
+
+`ReturnSignals` on `EventRequest` asks the Events API to return the values of selected signals, by alias, in the response.
+
+    EventRequest eventRequest = new EventRequest
+    {
+        Event = createOrder,
+        ReturnScore = true, // a synchronous option is required, see below
+        ReturnSignals = { "country", "ip_network", "account_age_days" }
+    };
+    EventResponse res = sift.SendAsync(eventRequest).Result;
+
+    Dictionary<string, string> signals = res.ScoreResponse.Signals;           // alias -> value, null if not requested
+    Dictionary<string, string> errors = res.ScoreResponse.SignalErrors;       // alias -> error, only for failed aliases
+    string country = signals["country"];                                      // may be null
+    if (errors != null && errors.TryGetValue("ip_network", out var reason)) { /* e.g. INVALID_SIGNAL */ }
+
+- Requires a synchronous option (`ReturnScore` or `ReturnWorkflowStatus`); otherwise the server ignores `ReturnSignals`. The SDK does not enable one for you.
+- Null, blank and duplicate aliases are dropped before sending.
+- Every value in `Signals` is a string, even for numeric features (for example `"412.0"`), and may be `null` when the feature was not present for the event. A `null` value is kept as a key with a `null` value.
+- Aliases that fail do not fail the request; they appear in `SignalErrors` with an error string such as `INVALID_SIGNAL` or `NOT_SUPPORTED_FOR_PRODUCT`. Treat the error as an open set of strings.
+- `Signals` and `SignalErrors` are `null` when `ReturnSignals` was not used.
+- The list of available aliases is maintained by Sift; see Sift's Events API documentation.
+
 ### Custom Events
 
     // Construct custom events with required fields
