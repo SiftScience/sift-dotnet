@@ -8,6 +8,8 @@
   `POST /v3/accounts/{accountId}/global_profile/lookup`, both returning `GlobalProfileResponse`
 - `GlobalOnly` option on both requests, `IncludeOwnData` on the user request
 - Lookup requires `Email`; `Phone` is optional and validated as E.164 client-side
+- **`return_signals`** support for the Events API: `EventRequest.ReturnSignals` (list of signal aliases)
+- `Signals` and `SignalErrors` (`Dictionary<string, string>`) on `ScoreResponse`; a `null` signal value is preserved
 
 ## 1.8.0 (2026-08-25)
 
