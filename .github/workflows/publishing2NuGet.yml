@@ -3,22 +3,41 @@ name: publishing2NuGet
 on:
   release:
     types: [published]
-    
+
+permissions:
+  contents: read
+
 jobs:
   build:
-    env:
-      SOLUTION: 'Sift.sln'
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v5
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v5
-      with:
-        dotnet-version: 8.x.x
-    - name: Build
-      run: |
-        dotnet --info
-        echo $GITHUB_REF_NAME
-        bash -x ./build.sh --target=pack
-    - name: Publish
-      run: dotnet nuget push artifacts\Sift*.nupkg --source 'https://api.nuget.org/v3/index.json' --api-key ${{secrets.NUGET_API_KEY}}
+      - uses: actions/checkout@v5
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.x.x
+      - name: Build
+        run: ./build.sh --target=pack
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nupkg
+          path: artifacts/Sift*.nupkg
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write # OIDC token for NuGet Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: nupkg
+      - name: NuGet login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: login
+        with:
+          user: sift-engineering
+      - name: Publish
+        run: dotnet nuget push 'Sift*.nupkg' --source https://api.nuget.org/v3/index.json --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
